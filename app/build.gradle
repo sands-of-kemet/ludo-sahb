@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.ludosahb.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.ludosahb.app"
+        minSdk 21
+        targetSdk 34
+        versionCode 39
+        versionName "2.8.0"
+    }
+
+    // Signing happens outside Gradle with apksigner, so no key material lives in this repo.
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
+}

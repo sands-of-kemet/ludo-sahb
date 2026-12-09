@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لودو صحاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div class="toast" id="toast"></div>
+
+  <!-- login -->
+  <section class="screen on" id="login">
+    <div class="brand">لودو صحاب</div>
+    <div class="sub">العب مع أصحابك أو مع ناس جديدة</div>
+    <button class="btn gold" id="btnGoogle">دخول بجوجل</button>
+    <div class="card">
+      <input id="email" type="email" placeholder="الإيميل" autocomplete="email">
+      <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
+      <button class="btn" id="btnEmailLogin">دخول</button>
+      <button class="btn ghost sm" id="btnEmailSignup">حساب جديد بالإيميل</button>
+    </div>
+    <div class="card"><div class="sub" style="margin-bottom:6px">عندك كود دعوة من صاحبك؟ اكتبه هنا</div>
+      <input id="refInput" inputmode="numeric" placeholder="كود الدعوة (مثال: 482913)"></div>
+    <button class="btn ghost" id="btnGuest">العب كضيف</button>
+    <div class="sub" style="margin-top:auto">مجاني بالكامل — بدون أي دفع</div>
+  </section>
+
+  <!-- home -->
+  <section class="screen" id="home">
+    <div class="homebg" aria-hidden="true"></div>
+    <div class="fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="hometop">
+      <span class="avwrap sm" id="myAvWrap"><img class="avatar" id="myAvatar" src="assets/av_red.jpg" alt=""></span>
+      <div class="grow">
+        <div class="hn" id="myName">لاعب</div>
+        <div class="who" id="myTitle">مبتدئ</div>
+      </div>
+      <div class="coins">
+        <div class="pill"><svg viewBox="0 0 24 24" class="pi"><circle cx="12" cy="12" r="9" fill="#f6c445"/><circle cx="12" cy="12" r="6.2" fill="#ffd977"/><path d="M12 8v8M9.6 10.2h4.8M9.6 13.8h4.8" stroke="#8a5a12" stroke-width="1.6" stroke-linecap="round"/></svg><b id="coins">0</b></div>
+        <div class="pill gem"><svg viewBox="0 0 24 24" class="pi"><path d="M12 3l7 6-7 12L5 9z" fill="#66d9ff"/><path d="M12 3l7 6H5z" fill="#b3ecff"/></svg><b id="gems">0</b></div>
+      </div>
+    </div>
+
+    <div class="hpWrap" id="hpWrap">
+    <div class="hpTrack" id="hpTrack">
+    <div class="hpage" id="hp1">
+    <div class="hero">
+      <div class="heroGlow"></div>
+      <img id="playBtn" src="assets/play.png" alt="العب">
+      <div class="heroLbl">اضغط والعب</div>
+    </div>
+
+    <div class="hpanel">
+      <div class="secttl">اختر الوضع</div>
+      <div class="modegrid" id="modeRow">
+        <button class="modebtn" data-mode="1v1"><b>1 ضد 1</b><i>لاعبين اتنين</i></button>
+        <button class="modebtn" data-mode="3p"><b>3 لاعبين</b><i>كل واحد لنفسه</i></button>
+        <button class="modebtn sel" data-mode="4p"><b>4 لاعبين</b><i>كل واحد لنفسه</i></button>
+        <button class="modebtn team" data-mode="2v2"><b>تيم 2 ضد 2</b><i>انت وشريكك</i></button>
+      </div>
+      <div class="secttl">المستوى <span class="hintx" id="stakeHint"></span></div>
+      <div class="stakerow" id="stakeRow"></div>
+      <div class="rocketrow">
+        <div class="rkt"><b>وضع الصواريخ</b><i>مربعات صاروخ على اللوحة: تطيّر قطعتك لقدام أو تضرب قطعة الخصم</i></div>
+        <button class="switch" id="swRockets" aria-label="وضع الصواريخ"></button>
+      </div>
+      <div class="rocketrow stone">
+        <div class="rkt"><b>وضع الحجر (القطع النايمة)</b><i>قطعك تبدأ نايمة زي الحجر — تتفتح بس بالسدسة وتنزل أول مربع</i></div>
+        <button class="switch" id="swStones" aria-label="وضع الحجر"></button>
+      </div>
+      <button class="btn gold big" id="btnRandom">العب مع حد عشوائي</button>
+      <div class="note" id="qHint" style="display:none;text-align:center;font-weight:800;color:#ffd977;font-size:14px;margin-top:6px"></div>
+      <button class="btn" id="btnFriend">العب مع صاحبك</button>
+    </div>
+    <div class="hpanel" id="collectBox"></div>
+    <div id="reqBox"></div>
+    <button class="btn ghost sm" id="btnAdmin" style="display:none">لوحة المالك</button>
+    </div><!-- /hp1 -->
+    <div class="hpage" id="hp2">
+      <div class="hpanel" id="inviteCard"></div>
+      <div class="hpanel" id="friendsBox"></div>
+    </div><!-- /hp2 -->
+    </div><!-- /track -->
+    </div><!-- /wrap -->
+    <div class="hpBar">
+      <button class="hpArrow" id="hpPrev" aria-label="السابق">&#8250;</button>
+      <div class="hpDots" id="hpDots"><i class="on"></i><i></i></div>
+      <button class="hpArrow" id="hpNext" aria-label="التالي">&#8249;</button>
+    </div>
+
+    <nav class="botnav">
+      <button class="navb" id="btnStore"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.4 12H5.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 7a3.5 3.5 0 017 0" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>المتجر</span></button>
+      <button class="navb" id="btnQuests"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>المهام</span></button>
+      <button class="navb" id="btnProfile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.8 20c1.2-4 4-6 7.2-6s6 2 7.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>البروفايل</span></button>
+      <button class="navb" id="btnMore"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg><span>المزيد</span></button>
+    </nav>
+
+    <div id="moreSheet" class="modal hidden">
+      <div class="mbox">
+        <div class="mtext">المزيد</div>
+        <div class="row" style="gap:8px"><input id="redeemCode" placeholder="كود الشحن" maxlength="12" style="text-transform:uppercase;text-align:center;letter-spacing:2px"><button class="btn sm gold" id="btnRedeem" style="margin:0">شحن</button></div>
+        <div class="row" style="gap:8px;margin-top:8px"><input id="joinCode" placeholder="كود الغرفة" maxlength="6" style="text-transform:uppercase;text-align:center;letter-spacing:3px"><button class="btn sm" id="btnJoin" style="margin:0">دخول</button></div>
+        <div class="mbtns" style="margin-top:10px"><button class="btn sm ghost" id="btnSettingsHome">الإعدادات</button><button class="btn sm ghost" id="btnMoreClose">قفل</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- lobby -->
+  <section class="screen" id="lobby">
+    <h2 style="margin:10px 0 4px">غرفة الأصحاب</h2>
+    <div class="sub" style="text-align:right">ابعت الكود لصاحبك</div>
+    <div class="card" style="text-align:center">
+      <div id="roomCode" style="font:900 40px system-ui;letter-spacing:8px;color:#ffd977">-----</div>
+    </div>
+    <div class="card"><div id="lobbyPlayers"></div></div>
+    <button class="btn gold" id="btnStart">ابدأ اللعب</button>
+    <button class="btn ghost" id="btnLeave">خروج</button>
+  </section>
+
+  <!-- game -->
+  <section class="screen" id="game">
+    <div class="hud">
+      <button class="ico" id="btnSettings" aria-label="الإعدادات">&#9881;</button>
+      <button class="ico" id="btnSound" aria-label="الصوت">&#128266;</button>
+      <div class="coinpill"><span>&#129689;</span><b id="coinVal">0</b></div>
+      <div class="grow"></div>
+      <div class="turnbox"><div class="who" id="turnLabel">دورك</div><div id="turnName">أنت</div></div>
+      <button class="btn sm ghost" id="btnAddFriend" style="margin:0;display:none">أضفه صديق</button>
+      <button class="exitbtn" id="btnExit" aria-label="خروج"><span class="exlbl">خروج</span></button>
+    </div>
+    <div id="turnPrompt">دورك — اضغط الزهر</div>
+    <div id="boardWrap"><canvas id="board" width="880" height="880"></canvas><div id="pCards"></div>
+      <div id="panel" class="panel hidden"><div class="pgrid" id="panelGrid"></div></div>
+    </div>
+    <div id="diceBar">
+
+      <button id="diceBtn" aria-label="ارمي الزهر" style="display:none"><div class="cube" id="cube"><div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div><div class="face f6"></div></div><div class="pipwrap" id="pips" style="display:none"></div><div id="diceNum">1</div></button>
+    </div>
+    <div id="hint" class="hint"></div>
+    <div id="chatList"></div>
+      <div id="rail">
+        <button class="railbtn" id="btnEmoji" aria-label="إيموجي">&#128512;</button>
+        <button class="railbtn" id="btnQuick" aria-label="رسايل سريعة">&#128172;</button>
+        <button class="railbtn" id="btnMic" aria-label="المايك">&#127908;</button>
+        <button class="railbtn" id="btnGameMute" aria-label="كتم صوت اللعبة">&#128266;</button>
+      </div>
+    <div class="chatbar">
+      <button class="ico" id="btnChatEmoji" aria-label="إيموجي">&#128512;</button>
+      <input id="chatInput" placeholder="اكتب رسالة...">
+      <button class="btn sm" id="btnSend" style="margin:0">إرسال</button>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section class="screen" id="settings">
+    <div class="top"><button class="btn sm ghost" id="btnSettingsBack" style="margin:0">رجوع</button><h3 class="grow">الإعدادات</h3></div>
+    <div class="card">
+      <div class="setrow"><span>المؤثرات الصوتية</span><button class="switch" id="swSfx" aria-label="المؤثرات"></button></div>
+      <div class="setrow"><span>صوت اللعبة (الزهر والقطع)</span><button class="switch" id="swMusic" aria-label="الموسيقى"></button></div>
+      <div class="setrow"><span>صوت الخصم</span><button class="switch" id="swVoice" aria-label="صوت الخصم"></button></div>
+      <div class="setrow"><span>اللغة</span><span class="dim">العربية</span></div>
+      <div class="setrow"><span>الشات</span><button class="switch" id="swChat" aria-label="الشات"></button></div>
+    </div>
+    <div class="card"><button class="btn" id="btnLeaveFromSettings" style="width:100%">تسييب الماتش</button></div>
+  </section>
+
+  <!-- exit confirm -->
+  <div id="confirmBox" class="modal hidden">
+    <div class="mbox">
+      <div class="mtext" id="confirmText">تسييب الماتش؟ لو خرجت هتخسر الجولة.</div>
+      <div class="mbtns"><button class="btn sm" id="btnConfirmYes">أيوة، اخرج</button><button class="btn sm ghost" id="btnConfirmNo">كمّل اللعب</button></div>
+    </div>
+  </div>
+
+  <!-- store -->
+  <section class="screen" id="store">
+    <div class="top"><button class="btn sm ghost" onclick="go('home')" style="margin:0">رجوع</button><h3 class="grow">المتجر</h3></div>
+    <div class="card" id="equipCard"><div style="font-weight:800;margin-bottom:8px">تجهيز اللاعب — اختار اللي بتلعب بيه</div>
+      <div class="row" id="equipTabs" style="gap:6px;margin-bottom:10px"></div>
+      <div class="grid2" id="equipList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">الزهر</div><div class="grid2" id="diceList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">إطارات الصورة</div><div class="frames" id="frameList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">الألقاب</div><div class="grid2" id="titleList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">المهام وأجزاء الجايزة</div><div class="sub" id="fragBar" style="margin-bottom:8px"></div><div id="questList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">أشكال الاسم</div><div class="grid2" id="nameList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">إطارات اللوحة</div><div class="grid2" id="boardFrameList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">الثيمات</div><div class="grid2" id="themeList"></div></div>
+  </section>
+
+  <!-- admin -->
+  <section class="screen" id="admin">
+    <div class="top"><button class="btn sm ghost" onclick="go('home')" style="margin:0">رجوع</button><h3 class="grow">لوحة المالك</h3></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">أرقام حقيقية</div>
+      <div class="row" style="justify-content:space-between">
+        <div class="mini"><span id="stOnline">0</span>أونلاين</div>
+        <div class="mini"><span id="stDownloads">0</span>تحميل</div>
+        <div class="mini"><span id="stPlayers">0</span>لاعب</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:800;margin-bottom:8px">كود جديد</div>
+      <div class="row"><input id="cCoins" type="number" placeholder="عملات" inputmode="numeric"><input id="cGems" type="number" placeholder="جواهر" inputmode="numeric"></div>
+      <div class="row"><input id="cUses" type="number" placeholder="عدد الاستخدامات" inputmode="numeric" value="1"><input id="cCode" placeholder="كود مخصص (اختياري)"></div>
+      <button class="btn gold" id="btnMakeCode">إنشاء الكود</button>
+    </div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">الأكواد</div><div id="codeList" style="font-size:13px"></div></div>
+  </section>
+
+  <!-- profile -->
+  <section class="screen" id="profile">
+    <div class="top"><button class="btn sm ghost" onclick="go('home')" style="margin:0">رجوع</button><h3 class="grow">البروفايل</h3></div>
+    <div class="card phead" style="text-align:center">
+      <div class="avwrap" id="pAvWrap"><img id="pAvatar" class="avatar" style="width:110px;height:110px" src="assets/av_red.jpg"></div>
+      <div class="pnameRow"><span id="pName">لاعب</span><span id="pTitle" class="ptitleChip">مبتدئ</span></div>
+      <div class="pidrow"><span id="myId" class="pid">...</span><button class="copyid" id="btnCopyId" aria-label="انسخ الـ ID"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 6.5V5.5A2.5 2.5 0 0012.5 3h-7A2.5 2.5 0 003 5.5v7A2.5 2.5 0 005.5 15h1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div class="sub" id="idNote" style="margin-top:4px;font-size:11px">ابعت الرقم ده لأصحابك عشان يلاقوك</div>
+    </div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">دوّر على صاحب بالـ ID</div>
+      <div class="row" style="gap:8px"><input id="findId" inputmode="numeric" placeholder="مثال: 482913" style="flex:1"><button class="btn sm" id="btnFind" style="margin:0">بحث</button></div>
+      <div id="findResult" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">اختر صورة</div><div class="row" id="avatarPick"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">صورة البروفايل</div>
+      <button class="btn" id="btnPhoto">اختار صورة من جهازك</button>
+      <input type="file" id="photoFile" accept="image/*" style="display:none">
+      <div class="sub" style="margin-top:6px">تقدر تزوّم وتحرّك الصورة قبل الحفظ — بتتحفظ 256×256</div></div>
+    <div class="card" id="ownerBox" style="display:none"></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">أصحابي</div><div id="friendList" class="sub">لسه مفيش أصحاب</div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">تغيير الاسم</div>
+      <input id="nameInput" placeholder="اسمك"><button class="btn" id="btnSaveName">حفظ</button></div>
+  </section>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/ludo.js"></script>
+<div id="cropModal">
+  <div style="color:#fff;font-weight:800;margin-bottom:10px">ظبّط صورتك</div>
+  <div id="cropView"><img id="cropImg" alt=""></div>
+  <input type="range" id="cropZoom" min="1" max="3" step="0.01" value="1" style="width:280px;margin:14px 0">
+  <div class="row" style="width:280px">
+    <button class="btn" id="cropSave" style="margin:0">حفظ</button>
+    <button class="btn ghost" id="cropCancel" style="margin:0">إلغاء</button>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/three3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

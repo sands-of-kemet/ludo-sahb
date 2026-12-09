@@ -1,0 +1,12 @@
+# build outputs
+build/
+app/build/
+.gradle/
+local.properties
+*.apk
+*.aab
+# signing material never goes in this repo
+*.jks
+*.keystore
+# web assets: the binary art (png/jpg/wav) ships inside the release APK
+app/src/main/assets/www/assets/
