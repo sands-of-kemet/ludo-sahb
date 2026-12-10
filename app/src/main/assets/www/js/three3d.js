@@ -6,6 +6,7 @@ window.R3 = (function () {
   let boardMesh, slab, pieceGroup, pieces = [], diceGroup = null, diceAnim = null;
   let glowSet = new Set();
   let markGroup = null;
+  let glowRingGroup = null;
   let styleId = null, spriteImg = null, colOf = null, az = 0, azTarget = 0, fxRings = [];
   let px2 = 1;
 
@@ -362,6 +363,11 @@ window.R3 = (function () {
       const p = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(_t * 5));
       m.material.opacity = p; m.scale.setScalar(0.9 + 0.18 * p);
     }
+    if (glowRingGroup) for (const m of glowRingGroup.children) {
+      const p = 0.5 + 0.5 * Math.sin(_t * 6);
+      m.material.opacity = 0.35 + 0.5 * p;
+      m.scale.setScalar(0.92 + 0.3 * p);
+    }
     for (let gi = 0; gi < pieces.length; gi++) {
       const g = pieces[gi]; if (!g || !g.userData.base) continue;
       const on = glowSet.has(gi);
@@ -378,6 +384,18 @@ window.R3 = (function () {
     init: init, setBoard: setBoard, setStyle: setStyle, setSeat: setSeat,
     sync: sync, roll: roll, pick: pick, fx: fx,
     glow: function (list) { glowSet = new Set((list || []).map(o => o.p * 4 + o.i)); },
+    glowRings: function (list) {
+      if (!ok) return;
+      if (!glowRingGroup) { glowRingGroup = new THREE.Group(); scene.add(glowRingGroup); }
+      while (glowRingGroup.children.length) { const m = glowRingGroup.children.pop(); if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); glowRingGroup.remove(m); }
+      (list || []).forEach(o => {
+        const m = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.62, 30),
+          new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(o.gx - SZ / 2, 0.13, o.gy - SZ / 2);
+        glowRingGroup.add(m);
+      });
+    },
     marks: function (list) {
       if (!ok) return;
       if (!markGroup) { markGroup = new THREE.Group(); scene.add(markGroup); }

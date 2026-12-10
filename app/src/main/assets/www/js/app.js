@@ -827,6 +827,11 @@ function myTurnSeat() { return (S.mode === 'online' && typeof S.mySeat === 'numb
 function isMyTurn() { return !!S.game && S.game.turn === myTurnSeat(); }
 function syncTurnPrompt() {
   if (!S.game) return;
+  if (S.game.winner != null) {
+    const won = (S.game.teams ? (S.game.winner % 2) === (myTurnSeat() % 2) : S.game.winner === myTurnSeat());
+    promptText(won ? 'اللعبة خلصت — تيمك كسب' : 'اللعبة خلصت — ' + (S.game.teams ? 'التيم التاني كسب' : 'خسرت'));
+    return;
+  }
   const mine = S.game.turn === myTurnSeat();
   promptText(mine ? 'دورك — اضغط الزهر' : 'دور اللاعب ' + (S.game.turn + 1));
 }
@@ -978,18 +983,7 @@ function botRoll() {
       S.busy = false; setTimeout(botTurn, 1100); return;
     }
     if (moves.length === 1) { doMove(0, moves[0], roll); }
-    else { S.busy = false; promptText('اختار قطعة (' + roll + ')'); try { R3.glow(moves.map(i => ({ p: 0, i: i }))); R3.marks((() => {
-      const out = [];
-      moves.forEach(i => {
-        const from = g.tokens[0][i];
-        const np = from === -1 ? 0 : from + roll;
-        const startP = from === -1 ? 0 : from + 1;
-        for (let st = startP; st < np; st++) { const c = cellOf(0, i, st); if (c) out.push({ gx: c[0] + 0.5, gy: c[1] + 0.5, small: true }); }
-        const cd = cellOf(0, i, np) || [7, 7];
-        out.push({ gx: cd[0] + 0.5, gy: cd[1] + 0.5 });
-      });
-      return out;
-    })()); } catch (e) {} CV.onclick = ev => pickToken(ev, moves, roll); }
+    else { S.busy = false; promptText('اختار قطعة (' + roll + ')'); highlightMoves(0, moves, roll); CV.onclick = ev => pickToken(ev, moves, roll); }
   }, 500);
 }
 function pickToken(ev, moves, roll) {
@@ -1183,6 +1177,21 @@ function endScreen(won, st, gem) {
     document.body.appendChild(el);
     document.getElementById('endAgain').onclick = () => { el.remove(); startBot(); };
     document.getElementById('endHome').onclick = () => { el.remove(); go('home'); };
+  } catch (e) {}
+}
+function endOnline(won, st, gem, teams) {
+  try {
+    const old = document.getElementById('endBox'); if (old) old.remove();
+    const el = document.createElement('div'); el.className = 'endbox'; el.id = 'endBox';
+    const title = won ? (teams ? 'تيمك كسب!' : 'كسبت!') : (teams ? 'التيم التاني كسب' : 'خسرت');
+    el.innerHTML = '<div class="endcard">'
+      + '<div class="endt ' + (won ? 'win' : 'lose') + '">' + title + '</div>'
+      + '<div class="endr">' + (won ? '+' : '-') + st + ' عملة</div>'
+      + (gem ? '<div class="endg">+1 جوهرة</div>' : '')
+      + '<div class="endbtns"><button class="btn gold" id="endHome">الرئيسية</button></div>'
+      + '</div>';
+    document.body.appendChild(el);
+    document.getElementById('endHome').onclick = () => { el.remove(); try { S.roomRef.off(); } catch (e) {} S.room = null; S.roomRef = null; go('home'); };
   } catch (e) {}
 }
 
@@ -1629,9 +1638,19 @@ function enterOnlineGame() {
       S.awarded = true;
       const won = winForMe(S.game);
       const st2 = (typeof STAKE === 'number') ? STAKE : 500;
-      if (won) saveProfile(Object.assign({ wins: (S.profile.wins || 0) + 1, coins: (S.profile.coins || 0) + st2, games: (S.profile.games || 0) + 1 }, gemForWin()));
+      const gw = won ? gemForWin() : null;
+      if (won) saveProfile(Object.assign({ wins: (S.profile.wins || 0) + 1, coins: (S.profile.coins || 0) + st2, games: (S.profile.games || 0) + 1 }, gw));
       else saveProfile({ games: (S.profile.games || 0) + 1, coins: Math.max(0, (S.profile.coins || 0) - st2) });
-      toast(S.game.teams ? (won ? 'تيمك كسب! +' + st2 : 'التيم التاني كسب') : (won ? 'كسبت! +' + st2 : 'خلصت'));
+      try { clearHighlights(); drawPips(null); CV.onclick = null; } catch (e) {}
+      promptText(won ? 'اللعبة خلصت — تيمك كسب' : 'اللعبة خلصت — ' + (S.game.teams ? 'التيم التاني كسب' : 'خسرت'));
+      endOnline(won, st2, !!(gw && gw.gems), !!S.game.teams);
+      try {
+        S.roomRef.child('meta/host').get().then(sn => {
+          const host = sn.val();
+          const mineHost = host ? host === S.uid : S.mySeat === 0;
+          if (mineHost) setTimeout(() => { try { if (S.roomRef) S.roomRef.remove(); } catch (e) {} }, 8000);
+        }).catch(() => {});
+      } catch (e) {}
     }
   });
   S.roomRef.child('emoji').on('child_added', sn => {
@@ -1662,9 +1681,12 @@ function highlightMoves(seat, moves, roll) {
       out.push({ gx: cd[0] + 0.5, gy: cd[1] + 0.5 });
     });
     R3.marks(out);
+    const rings = [];
+    moves.forEach(i => { if (S.game.tokens[seat][i] === -1) { const y0 = YARD[seat][i]; rings.push({ gx: y0[0], gy: y0[1] }); } });
+    try { R3.glowRings(rings); } catch (e) {}
   } catch (e) {}
 }
-function clearHighlights() { try { R3.glow([]); R3.marks([]); } catch (e) {} }
+function clearHighlights() { try { R3.glow([]); R3.marks([]); R3.glowRings([]); } catch (e) {} }
 function onlineRoll() {
   const g = S.game; if (!g || g.turn !== S.mySeat || g.winner != null) return toast('مش دورك');
   if (g.dice != null) return;
