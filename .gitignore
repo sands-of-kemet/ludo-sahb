@@ -8,5 +8,9 @@ local.properties
 # signing material never goes in this repo
 *.jks
 *.keystore
+keystore.properties
+*.pass
+sign.sh
+keys/
 # web assets: the binary art (png/jpg/wav) ships inside the release APK
 app/src/main/assets/www/assets/
