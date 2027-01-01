@@ -133,6 +133,31 @@ function applyFrame(wrap, id) {
   if (f.getAttribute('src') !== src) f.src = src;
 }
 function themeOf() { return (S.profile && S.profile.theme) || 'palace'; }
+const THEMES = [
+  { id: 'palace', name: 'قصر', price: 0 },
+  { id: 'desert', name: 'صحراء', price: 900 },
+  { id: 'neon', name: 'نيون', price: 1200 },
+  { id: 'wood', name: 'خشب', price: 1200 },
+  { id: 'sunset', name: 'غروب', price: 1500 },
+  { id: 'night', name: 'ليل', price: 40, cur: 'gems' },
+  { id: 'forest', name: 'غابة', price: 55, cur: 'gems' },
+  { id: 'owner', name: 'ملكي', price: 0, owner: true }
+];
+function ownsTheme(id) {
+  if (id === 'palace') return true;
+  if (id === 'owner') return !!(S.profile && S.profile.owner);
+  return !!(S.profile && S.profile.themes && S.profile.themes[id]);
+}
+function applyTheme() {
+  const t = themeOf();
+  const url = 'assets/bg_' + t + '.jpg';
+  document.querySelectorAll('.screen').forEach(sc => {
+    if (sc.id === 'game') return;
+    sc.style.backgroundImage = 'linear-gradient(180deg,rgba(16,8,32,.72),rgba(16,8,32,.94)),url(' + url + ')';
+    sc.style.backgroundSize = 'cover';
+    sc.style.backgroundPosition = 'center';
+  });
+}
 function animateCoins(el, val) {
   if (!el) return;
   const to = Number(val) || 0;
@@ -975,6 +1000,7 @@ function botRoll() {
   setTimeout(() => {
     clearInterval(spin);
     const roll = rollDice(); g.dice = roll; drawPips(roll); landSfx();
+    if (roll === 6) bumpDaily('dSixes', 1);
     const moves = legalMoves(g, 0, roll);
     if (!moves.length) {
       const allHome = g.tokens[0].every(t => t === -1);
@@ -1020,6 +1046,7 @@ function doMove(p, i, roll) {
   const finish = () => {
     S.game = next;
     drawBoard(S.game, S.game.theme); drawPips(null);
+    if (S.game.lastCapture) bumpDaily('dCaps', 1);
     if (yardCount(S.game) > y0) { captureSfx(); fxAtCell(p, i, toPos, '#ff7b7b'); } else moveSfx();
     fxAtCell(p, i, toPos, '#ffd977');
     if (S.game.lastRocket) {
@@ -1155,6 +1182,7 @@ function endGame(w) {
   const won = g.teams ? (w % 2) === (me % 2) : w === me;
   const st = (typeof STAKE === 'number') ? STAKE : 500;
   let gem = false;
+  bumpDaily('dGames', 1); if (won) bumpDaily('dWins', 1);
   if (won) { const gw = gemForWin(); gem = !!(gw && gw.gems); saveProfile(Object.assign({ wins: (S.profile.wins || 0) + 1, coins: (S.profile.coins || 0) + st, games: (S.profile.games || 0) + 1 }, gw)); rewardPopup(st, g.teams ? 'تيمك كسب' : 'كسبت الماتش', gem); }
   else { saveProfile({ games: (S.profile.games || 0) + 1, coins: Math.max(0, (S.profile.coins || 0) - st) }); toast('خسرت المرة دي -' + st + ' عملة'); }
   endScreen(won, st, gem);
@@ -1626,7 +1654,7 @@ function enterOnlineGame() {
       if (v.dice != null && v.dice !== prevG.dice) landSfx();
       if (boardSig(v) !== boardSig(prevG)) { if (yardCount(v) > yardCount(prevG)) captureSfx(); else moveSfx(); }
       if (v.turn === S.mySeat && prevG.turn !== S.mySeat) turnCue();
-      if (v.winner != null && prevG.winner == null) winSfx();
+      if (v.winner != null && prevG.winner == null) { if (winForMe(v)) winSfx(); else loseSfx(); }
     }
     S.game = v; drawBoard(S.game, S.game.theme);
     if (v.turn !== S.mySeat) clearHighlights();
@@ -1639,6 +1667,7 @@ function enterOnlineGame() {
       const won = winForMe(S.game);
       const st2 = (typeof STAKE === 'number') ? STAKE : 500;
       const gw = won ? gemForWin() : null;
+      bumpDaily('dGames', 1); if (won) bumpDaily('dWins', 1);
       if (won) saveProfile(Object.assign({ wins: (S.profile.wins || 0) + 1, coins: (S.profile.coins || 0) + st2, games: (S.profile.games || 0) + 1 }, gw));
       else saveProfile({ games: (S.profile.games || 0) + 1, coins: Math.max(0, (S.profile.coins || 0) - st2) });
       try { clearHighlights(); drawPips(null); CV.onclick = null; } catch (e) {}
@@ -1692,6 +1721,7 @@ function onlineRoll() {
   if (g.dice != null) return;
   rollFx();
   const roll = rollDice(); g.dice = roll; drawPips(roll); landSfx();
+  if (roll === 6) bumpDaily('dSixes', 1);
   try { S.roomRef.child('state/dice').set(roll); } catch (e) {}
   const moves = legalMoves(g, S.mySeat, roll);
   if (!moves.length) {
@@ -1723,6 +1753,7 @@ function onlineRoll() {
     CV.onclick = null;
     clearHighlights();
     const ng = applyMove(g, S.mySeat, best, roll);
+    if (ng.lastCapture) bumpDaily('dCaps', 1);
     S.roomRef.child('state').set(ng);
     if (ng.lastRocket) toast(ng.lastRocket.kind === 'fly' ? 'صاروخ! قطعتك طارت لقدام' : 'صاروخ! ضربت قطعة الخصم');
 
@@ -1743,7 +1774,11 @@ const SKINS = [
   { id: 'gold', name: 'ذهب', price: 1500 },
   { id: 'neon', name: 'نيون', price: 1500 },
   { id: 'emerald', name: 'زمرد', price: 60, cur: 'gems' },
-  { id: 'royal', name: 'ملكي', price: 120, cur: 'gems' }
+  { id: 'royal', name: 'ملكي', price: 120, cur: 'gems' },
+  { id: 'rose', name: 'وردي', price: 900 },
+  { id: 'ocean', name: 'محيط', price: 1400 },
+  { id: 'lava', name: 'حمم', price: 1800 },
+  { id: 'galaxy', name: 'مجرة', price: 75, cur: 'gems' }
 ];
 function ownsSkin(id) { return id === 'ice' || !!(S.profile && S.profile.skins && S.profile.skins[id]); }
 function renderDiceStore() {
@@ -1779,14 +1814,70 @@ const TITLES = [
   { id: 'lucky', name: 'محظوظ', price: 800 },
   { id: 'fast', name: 'سريع', price: 1200 },
   { id: 'king', name: 'ملك اللودو', price: 2500 },
-  { id: 'legend', name: 'أسطورة', price: 90, cur: 'gems' }
+  { id: 'legend', name: 'أسطورة', price: 90, cur: 'gems' },
+  { id: 'sniper', name: 'قناص القطع', price: 1500 },
+  { id: 'dice', name: 'ملك الزهر', price: 1800 },
+  { id: 'team', name: 'روح الفريق', price: 2200 },
+  { id: 'night', name: 'ساهر الليل', price: 35, cur: 'gems' },
+  { id: 'sheikh', name: 'شيخ اللودو', price: 120, cur: 'gems' }
 ];
 const QUESTS = [
-  { id: 'q1', name: 'العب 3 مباريات', need: 3, stat: 'games', frags: 2 },
-  { id: 'q2', name: 'اكسب مباراة واحدة', need: 1, stat: 'wins', frags: 2 },
-  { id: 'q3', name: 'العب 10 مباريات', need: 10, stat: 'games', frags: 3 },
-  { id: 'q4', name: 'اكسب 5 مباريات', need: 5, stat: 'wins', frags: 4 }
+  { id: 'q1', name: 'العب 3 مباريات', need: 3, stat: 'dGames', frags: 2 },
+  { id: 'q2', name: 'اكسب مباراة واحدة', need: 1, stat: 'dWins', frags: 2 },
+  { id: 'q3', name: 'العب 6 مباريات', need: 6, stat: 'dGames', frags: 3 },
+  { id: 'q4', name: 'اكسب 3 مباريات', need: 3, stat: 'dWins', frags: 4 },
+  { id: 'q5', name: 'اكل 5 قطع من الخصم', need: 5, stat: 'dCaps', frags: 3 },
+  { id: 'q6', name: 'ارمي 10 ستات', need: 10, stat: 'dSixes', frags: 3 }
 ];
+function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function ensureDaily() {
+  const p = S.profile || {};
+  if (p.dailyDate === dayKey()) return false;
+  saveProfile({ dailyDate: dayKey(), dGames: 0, dWins: 0, dCaps: 0, dSixes: 0, dClaimed: {} });
+  return true;
+}
+function bumpDaily(key, by) {
+  try {
+    ensureDaily();
+    const p = S.profile || {};
+    saveProfile({ [key]: ((p[key] || 0) + (by || 1)) });
+  } catch (e) {}
+}
+function msToReset() {
+  const n = new Date();
+  const m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 0, 0);
+  return Math.max(0, m - n);
+}
+function fmtLeft(ms) {
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000), sec = Math.floor((ms % 60000) / 1000);
+  return h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+function renderTasks() {
+  ensureDaily();
+  const box = $('taskList'); if (!box) return;
+  const claimed = (S.profile && S.profile.dClaimed) || {};
+  box.innerHTML = QUESTS.map(q => {
+    const p = questDone(q), done = p >= q.need, got = !!claimed[q.id];
+    return '<div class="row" style="justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08)">'
+      + '<div><div style="font-weight:700">' + q.name + '</div>'
+      + '<div class="sub">' + p + '/' + q.need + ' — ' + q.frags + ' أجزاء</div>'
+      + '<div style="height:6px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:' + Math.round(100 * p / q.need) + '%;background:linear-gradient(90deg,#8ee6a8,#3ddc84)"></i></div></div>'
+      + (got ? '<span class="sub">اتاخدت ✓</span>' : done
+        ? '<button class="btn sm" onclick="claimQuest(\'' + q.id + '\')">خد الجايزة</button>'
+        : '<span class="sub">لسه</span>') + '</div>';
+  }).join('');
+  const bar = $('fragBar2');
+  const frags = (S.profile && S.profile.frags) || 0;
+  if (bar) bar.innerHTML = 'أجزاء الجايزة: <b style="color:#ffd470">' + frags + '/' + PRIZE_FRAGS + '</b>';
+  const pr = $('prizeBox');
+  if (pr) pr.innerHTML = ownsSkin('royal')
+    ? '<div class="sub">خدت زهر ملكي ✓</div>'
+    : '<div class="row" style="justify-content:space-between;align-items:center"><div><div style="font-weight:700">زهر ملكي</div><div class="sub">' + frags + '/' + PRIZE_FRAGS + ' أجزاء</div></div>'
+      + '<button class="btn sm' + (frags >= PRIZE_FRAGS ? '' : ' ghost') + '" onclick="claimPrize();renderTasks()">افتح</button></div>';
+  const tm = $('taskTimer');
+  if (tm) tm.textContent = 'المهام بتتجدد كل يوم — باقي ' + fmtLeft(msToReset());
+}
+window.renderTasks = renderTasks;
 const PRIZE_FRAGS = 10;
 function ownsTitle(id) { return id === 'beg' || !!(S.profile && S.profile.titles && S.profile.titles[id]); }
 function renderTitles() {
@@ -1823,7 +1914,7 @@ function renderQuests() {
   const hasPrize = ownsSkin('royal');
   bar.innerHTML = 'أجزاء الجايزة: <b style="color:#ffd470">' + frags + '/' + PRIZE_FRAGS + '</b> — '
     + (hasPrize ? 'خدت زهر ملكي' : '<a href="javascript:claimPrize()" style="color:#8ee6a8">افتح زهر ملكي</a>');
-  const claimed = (S.profile && S.profile.claimed) || {};
+  const claimed = (S.profile && S.profile.dClaimed) || {};
   box.innerHTML = QUESTS.map(q => {
     const p = questDone(q), done = p >= q.need, got = !!claimed[q.id];
     return '<div class="row" style="justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)">'
@@ -1835,12 +1926,14 @@ function renderQuests() {
 }
 function claimQuest(id) {
   const q = QUESTS.find(x => x.id === id); if (!q) return;
-  const claimed = (S.profile && S.profile.claimed) || {};
+  ensureDaily();
+  const claimed = (S.profile && S.profile.dClaimed) || {};
   if (claimed[id]) return toast('خدتها خلاص');
   if (questDone(q) < q.need) return toast('لسه مكمّلتش');
-  saveProfile({ frags: ((S.profile.frags) || 0) + q.frags, claimed: Object.assign({}, claimed, { [id]: true }) });
+  saveProfile({ frags: ((S.profile.frags) || 0) + q.frags, dClaimed: Object.assign({}, claimed, { [id]: true }) });
   toast('خدت ' + q.frags + ' أجزاء');
-  renderQuests();
+  try { renderTasks(); } catch (e) {}
+  try { renderQuests(); } catch (e) {}
 }
 function claimPrize() {
   if (ownsSkin('royal')) return toast('خدت الجايزة خلاص');
@@ -1855,7 +1948,10 @@ const FRAMES = [
   { id: 2, name: 'برونزي', price: 600, cur: 'coins' },
   { id: 3, name: 'فضي', price: 250, cur: 'gems' },
   { id: 4, name: 'ذهبي', price: 500, cur: 'gems' },
-  { id: 5, name: 'أسطوري', price: 900, cur: 'gems' }
+  { id: 5, name: 'أسطوري', price: 900, cur: 'gems' },
+  { id: 10, name: 'بلاتيني', price: 700 },
+  { id: 11, name: 'سماوي', price: 45, cur: 'gems' },
+  { id: 12, name: 'عاجي', price: 55, cur: 'gems' }
 ];
 const NAME_STYLES = [
   { id: 'plain', name: 'عادي', price: 0 },
@@ -1947,7 +2043,7 @@ function renderEquip() {
   } else if (cur === 'frame') {
     items = FRAMES.map(f => ({ key: f.id, label: f.name, sub: frameOwned(f.id) ? (p.frame === f.id ? 'مختار' : 'متاح') : (f.price + (f.cur === 'gems' ? ' جوهرة' : ' عملة')), img: 'assets/frame_' + f.id + '.png', on: p.frame === f.id, act: "buyFrame(" + f.id + ")" }));
   } else {
-    items = [['palace', 'قصر'], ['desert', 'صحراء'], ['neon', 'نيون'], ['wood', 'خشب']].map(([k, n]) => ({ key: k, label: n, sub: themeOf() === k ? 'مختار' : 'متاح', img: 'assets/bg_' + k + '.jpg', on: themeOf() === k, act: "pickTheme('" + k + "')" }));
+    items = THEMES.filter(t => !t.owner || (S.profile && S.profile.owner)).map(t => ({ key: t.id, label: t.name, sub: themeOf() === t.id ? 'مختار' : ownsTheme(t.id) ? 'متاح' : (t.price + (t.cur === 'gems' ? ' جوهرة' : ' عملة')), img: 'assets/bg_' + t.id + '.jpg', on: themeOf() === t.id, act: "pickTheme('" + t.id + "')" }));
   }
   list.innerHTML = items.map(it => '<div class="mini ' + (it.on ? 'sel' : '') + '" onclick="' + it.act + '">'
     + (it.img ? '<img src="' + it.img + '"' + (it.fb ? ' onerror="this.onerror=null;this.src=\'' + it.fb + '\'"' : '') + ' style="width:100%;height:52px;object-fit:contain;display:block;margin-bottom:4px;border-radius:8px">'
@@ -1968,12 +2064,16 @@ function renderStore() {
   renderDiceStore();
   renderTitles();
   renderQuests();
+  try { renderTasks(); } catch (e) {}
   renderNameStore();
   renderBoardFrameStore();
   $('frameList').innerHTML = FRAMES.map(f => `<div class="f ${S.profile.frame === f.id ? 'sel' : ''}" onclick="buyFrame(${f.id})">
     <img src="assets/frame_${f.id}.png"><div class="tag">${f.name}${f.price ? '<br>' + f.price + (f.cur === 'gems' ? ' جوهرة' : ' عملة') : ''}</div></div>`).join('');
-  const themes = [['palace', 'قصر'], ['desert', 'صحراء'], ['neon', 'نيون'], ['wood', 'خشب']];
-  $('themeList').innerHTML = themes.map(([k, n]) => `<div class="mini" onclick="pickTheme('${k}')"><img src="assets/bg_${k}.jpg" style="width:100%;height:46px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px">${n}</div>`).join('');
+  $('themeList').innerHTML = THEMES.filter(t => !t.owner || (S.profile && S.profile.owner)).map(t => {
+    const sel = themeOf() === t.id, owned = ownsTheme(t.id);
+    const tag = sel ? 'مختار' : owned ? 'متاح' : (t.price + (t.cur === 'gems' ? ' جوهرة' : ' عملة'));
+    return `<div class="mini${sel ? ' sel' : ''}" onclick="pickTheme('${t.id}')"><img src="assets/bg_${t.id}.jpg" style="width:100%;height:46px;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px">${t.name}<div style="font-size:11px;color:${sel ? '#ffd470' : owned ? '#8ee6a8' : '#c9bce4'}">${tag}</div></div>`;
+  }).join('');
 }
 function frameOwned(id) {
   const p = S.profile || {};
@@ -1994,12 +2094,28 @@ function buyFrame(id) {
   } else { saveProfile({ frame: id }); toast(f.name); }
   renderStore();
 }
-function pickTheme(k) { saveProfile({ theme: k }); toast('الثيم اتغير'); if (S.game) { S.game.theme = k; drawBoard(S.game, k); } }
+function pickTheme(k) {
+  const t = THEMES.find(x => x.id === k) || { id: k, name: k, price: 0 };
+  if (!ownsTheme(k)) {
+    const gems = t.cur === 'gems';
+    const bal = gems ? ((S.profile && S.profile.gems) || 0) : ((S.profile && S.profile.coins) || 0);
+    if (bal < t.price) return toast('مش معاك كفاية — محتاج ' + t.price + (gems ? ' جوهرة' : ' عملة'));
+    const themes = Object.assign({}, (S.profile && S.profile.themes) || {}, { [k]: true });
+    saveProfile(gems ? { gems: bal - t.price, theme: k, themes: themes } : { coins: bal - t.price, theme: k, themes: themes });
+    toast('اتفتح ثيم ' + t.name);
+  } else {
+    saveProfile({ theme: k });
+    toast('الثيم: ' + t.name);
+  }
+  applyTheme();
+  if (S.game) { S.game.theme = k; drawBoard(S.game, k); }
+  try { renderStore(); } catch (e) {}
+}
 $('avatarPick').innerHTML = ['red', 'green', 'yellow', 'blue'].map(c => `<img class="avatar" style="cursor:pointer" src="${ASSET.av[c]}" onclick="setAvatar('${c}')">`).join('');
 function setAvatar(c) { saveProfile({ avatar: c }); }
 window.go = go; window.buyFrame = buyFrame; window.pickTheme = pickTheme; window.setAvatar = setAvatar;
 
-loadImages().then(() => { drawBoard(newState(4), 'palace'); drawPips(6); });
+loadImages().then(() => { drawBoard(newState(4), themeOf()); drawPips(6); try { applyTheme(); } catch (e) {} });
 
 
 /* ---------- redeem codes + admin ---------- */
@@ -2113,6 +2229,7 @@ function moveSfx() { sfxPlay('piece_move', 0.8); }
 function captureSfx() { sfxPlay('capture', 0.9); }
 function turnCue() { sfxPlay('turn', 0.7); setTimeout(() => sfxPlay('dice_shake', 0.4), 120); }
 function winSfx() { sfxPlay('win', 0.8); }
+function loseSfx() { sfxPlay('lose', 0.8); }
 function yardCount(g) { let n = 0; ((g && g.tokens) || []).forEach(t => t.forEach(pp => { if (pp === -1) n++; })); return n; }
 function boardSig(g) { return ((g && g.tokens) || []).map(t => t.join(',')).join('|'); }
 window.__sfxPlay = sfxPlay;
@@ -2282,7 +2399,7 @@ if ($('btnMoreClose')) $('btnMoreClose').onclick = () => $('moreSheet').classLis
 if ($('btnSettingsHome')) $('btnSettingsHome').onclick = () => { $('moreSheet').classList.add('hidden'); go('settings'); };
 if ($('btnStore')) $('btnStore').onclick = () => { clickSfx(); renderStore(); go('store'); };
 if ($('btnProfile')) $('btnProfile').onclick = () => { clickSfx(); renderFriends(); go('profile'); };
-if ($('btnQuests')) $('btnQuests').onclick = () => { clickSfx(); renderStore(); go('store'); setTimeout(() => { const q = $('questList'); if (q) q.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 250); };
+if ($('btnQuests')) $('btnQuests').onclick = () => { clickSfx(); ensureDaily(); renderTasks(); go('tasks'); };
 renderStakes();
 
 

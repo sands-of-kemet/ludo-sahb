@@ -185,7 +185,7 @@
     <div class="card"><div style="font-weight:800;margin-bottom:8px">الزهر</div><div class="grid2" id="diceList"></div></div>
     <div class="card"><div style="font-weight:800;margin-bottom:8px">إطارات الصورة</div><div class="frames" id="frameList"></div></div>
     <div class="card"><div style="font-weight:800;margin-bottom:8px">الألقاب</div><div class="grid2" id="titleList"></div></div>
-    <div class="card"><div style="font-weight:800;margin-bottom:8px">المهام وأجزاء الجايزة</div><div class="sub" id="fragBar" style="margin-bottom:8px"></div><div id="questList"></div></div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">المهام اليومية</div><div class="sub" id="fragBar" style="margin-bottom:8px"></div><button class="btn gold" onclick="ensureDaily();renderTasks();go('tasks')" style="margin:0">افتح المهام</button></div>
     <div class="card"><div style="font-weight:800;margin-bottom:8px">أشكال الاسم</div><div class="grid2" id="nameList"></div></div>
     <div class="card"><div style="font-weight:800;margin-bottom:8px">إطارات اللوحة</div><div class="grid2" id="boardFrameList"></div></div>
     <div class="card"><div style="font-weight:800;margin-bottom:8px">الثيمات</div><div class="grid2" id="themeList"></div></div>
@@ -232,6 +232,15 @@
     <div class="card"><div style="font-weight:800;margin-bottom:8px">أصحابي</div><div id="friendList" class="sub">لسه مفيش أصحاب</div></div>
     <div class="card"><div style="font-weight:800;margin-bottom:8px">تغيير الاسم</div>
       <input id="nameInput" placeholder="اسمك"><button class="btn" id="btnSaveName">حفظ</button></div>
+  </section>
+  <section class="screen" id="tasks">
+    <div class="top"><button class="btn sm ghost" onclick="go('home')" style="margin:0">رجوع</button><h3 class="grow">المهام</h3></div>
+    <div class="card">
+      <div class="sub" id="taskTimer" style="margin-bottom:8px"></div>
+      <div class="sub" id="fragBar2" style="margin-bottom:8px"></div>
+      <div id="taskList"></div>
+    </div>
+    <div class="card"><div style="font-weight:800;margin-bottom:8px">جايزة الأجزاء</div><div id="prizeBox"></div></div>
   </section>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

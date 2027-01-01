@@ -90,6 +90,7 @@ function applyMove(st, p, i, roll) {
     } else s.winner = p;
   }
   s.dice = null;
+  s.lastCapture = captured;
   const again = roll === 6 || captured || finished;
   if ((!again && !allHome) || (allHome && s.winner == null)) {
     const seats = (s.seats && s.seats.length) ? s.seats : [0, 1, 2, 3];

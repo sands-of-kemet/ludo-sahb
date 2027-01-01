@@ -8,8 +8,8 @@ android {
         applicationId "com.ludosahb.app"
         minSdk 21
         targetSdk 34
-        versionCode 39
-        versionName "2.8.0"
+        versionCode 40
+        versionName "2.9.0"
     }
 
     // Signing happens outside Gradle with apksigner, so no key material lives in this repo.
